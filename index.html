@@ -872,7 +872,7 @@
             <p class="cart-hint" id="freightHint">Digite o CEP acima para ver as opções de frete.</p>
             <div id="freightOptions"></div>
           </fieldset>
-          <p class="cart-hint">📍 Prefere retirar? Nosso ponto físico é Rua Amambaí, 437, Jardim Salles, Catanduva/SP — CEP 15804-285. Combine a retirada pelo WhatsApp.</p>
+          <p class="cart-hint">📍 Prefere retirar? A retirada é em Catanduva/SP — combine o local e o horário pelo WhatsApp.</p>
           <p class="cart-error" id="step4Error" hidden></p>
           <div class="cart-nav">
             <button type="button" class="btn-next" id="toStep5Btn">Revisar pedido →</button>
@@ -919,17 +919,17 @@
     <div class="trust-grid">
       <div class="trust-card"><div class="ic" aria-hidden="true">🔒</div><div><h3>Site seguro</h3><p>Conexão protegida (HTTPS) em toda a loja.</p></div></div>
       <div class="trust-card"><div class="ic" aria-hidden="true">💳</div><div><h3>Pagamento via Pix e cartão</h3><p>Combine o pagamento com o Lucas direto no WhatsApp.</p></div></div>
-      <div class="trust-card"><div class="ic" aria-hidden="true">📦</div><div><h3>Envio com rastreio</h3><p>PAC ou SEDEX pelos Correios, com código de rastreio.</p></div></div>
-      <div class="trust-card"><div class="ic" aria-hidden="true">📍</div><div><h3>Retirada em Catanduva</h3><p>Retire pessoalmente na Rua Amambaí, 437, Jardim Salles.</p></div></div>
+      <div class="trust-card"><div class="ic" aria-hidden="true">📦</div><div><h3>Envio com rastreio</h3><p>Envio para todo o Brasil via PAC ou SEDEX pelos Correios, com código de rastreio.</p></div></div>
+      <div class="trust-card"><div class="ic" aria-hidden="true">📍</div><div><h3>Retirada em Catanduva</h3><p>Retire pessoalmente em Catanduva/SP, combinando pelo WhatsApp.</p></div></div>
       <div class="trust-card"><div class="ic" aria-hidden="true">💬</div><div><h3>Atendimento no WhatsApp</h3><p>Fale direto com o Lucas para tirar dúvidas e negociar.</p></div></div>
       <div class="trust-card"><div class="ic" aria-hidden="true">🎮</div><div><h3>Jogos testados</h3><p>Jogos usados, testados e em bom estado de funcionamento.</p></div></div>
     </div>
-    <div class="trust-steps">
+    <div class="trust-steps" id="como-comprar">
       <h3>Como comprar</h3>
       <ol>
-        <li><strong>Escolha o jogo</strong> na vitrine e adicione à sacola.</li>
-        <li><strong>Envie o pedido no WhatsApp</strong> com seus dados e o frete.</li>
-        <li><strong>Combine pagamento e envio</strong> com o Lucas e pronto!</li>
+        <li><strong>Escolha o jogo</strong> na vitrine — jogos originais e completos em cartucho.</li>
+        <li><strong>Chame no WhatsApp</strong> para fechar direto com o Lucas, ou use o botão <strong>Comprar na OLX</strong> nos jogos anunciados lá, com a compra protegida pela Garantia da OLX.</li>
+        <li><strong>Receba em casa ou retire</strong>: envio para todo o Brasil ou retirada em Catanduva/SP, combinando pelo WhatsApp.</li>
       </ol>
     </div>
   </div>
@@ -959,7 +959,7 @@
       </div>
       <div class="footer-col">
         <h4>Retirada e envio</h4>
-        <p><strong>📍 Ponto físico / Retirada em Catanduva/SP</strong>Você pode retirar pessoalmente no nosso ponto físico: Rua Amambaí, 437, Jardim Salles, Catanduva/SP — CEP 15804-285. Combine o horário pelo WhatsApp com antecedência.</p>
+        <p><strong>📍 Retirada em Catanduva/SP</strong>Você pode retirar pessoalmente em Catanduva/SP. Combine o local e o horário pelo WhatsApp com antecedência.</p>
         <p><strong>📦 Envio a combinar</strong>Mora fora de Catanduva? O envio pode ser combinado pelo WhatsApp, conforme sua cidade, prazo e forma de entrega.</p>
       </div>
     </div>
@@ -1350,7 +1350,7 @@ var GAMES = [
   {ph:3, q:1, n:"Rhythm Heaven Groove", p:280, olx:"https://sp.olx.com.br/regiao-de-sao-jose-do-rio-preto/games/jogos-de-video-game/rhythm-heaven-groove-nintendo-switch-1561571349", e:1, f:"Outros", img:"rhythm-heaven-groove", g:"Ritmo/música", pl:"1 jogador; multijogador local", d:"Coletânea de minijogos de ritmo em que o jogador aperta botões no tempo da música, guiado principalmente por pistas sonoras. São mais de 80 minijogos solo, além de minijogos multijogador e do modo Beatspell."},
   {ph:4, q:1, n:"Little Nightmares III", p:180, e:1, f:"Outros", img:"little-nightmares-3", g:"Puzzle-plataforma/terror", pl:"1 jogador solo (companheiro por IA) ou 2 jogadores em co-op online", d:"Aventura de terror em que Low (arco) e Alone (chave inglesa) atravessam a Espiral, um conjunto de lugares de pesadelo, resolvendo quebra-cabeças em dupla para escapar."},
   {ph:4, q:1, n:"30 in 1 Game Collection", p:160, o:1, pp:140, e:1, f:"Outros", img:"30-in-1", g:"Coletânea party/puzzle/arcade", pl:"1 a 4 jogadores (local)", d:"Coletânea de 30 minijogos variados — puzzle, ação, esportes e estratégia — distribuídos por ilhas a desbloquear, com clássicos como Snake e jogo da memória. (Capa da edição Vol. 1.)"},
-  {ph:3, q:1, n:"Pikmin 4", p:280, e:0, f:"Outros", img:"pikmin-4", novo:1, g:"Estratégia em tempo real/puzzle", pl:"1 a 2 jogadores (co-op local)", d:"O jogador comanda esquadrões de Pikmin — criaturinhas vegetais com habilidades diferentes — para explorar um planeta misterioso, coletar tesouros e resgatar a equipe, com a ajuda do cão Oatchi."},
+  {ph:3, q:1, n:"Pikmin 4", p:280, olx:"https://sp.olx.com.br/regiao-de-sao-jose-do-rio-preto/games/jogos-de-video-game/pikmin-4-nintendo-switch-novo-lacrado-original-1561572834", e:0, f:"Outros", img:"pikmin-4", novo:1, g:"Estratégia em tempo real/puzzle", pl:"1 a 2 jogadores (co-op local)", d:"O jogador comanda esquadrões de Pikmin — criaturinhas vegetais com habilidades diferentes — para explorar um planeta misterioso, coletar tesouros e resgatar a equipe, com a ajuda do cão Oatchi."},
   {ph:3, q:1, n:"Pikmin 1+2", p:300, olx:"https://sp.olx.com.br/regiao-de-sao-jose-do-rio-preto/games/jogos-de-video-game/pikmin-1-2-nintendo-switch-1561570602", e:1, f:"Outros", img:"pikmin-1-2", novo:1, g:"Estratégia em tempo real/aventura", pl:"1 a 2 jogadores", d:"Pacote com os dois primeiros jogos da série em versão para Switch: Olimar (e Louie, em Pikmin 2) precisa reunir Pikmin para sobreviver, coletar tesouros e voltar para casa."},
   {ph:4, q:0, n:"Nintendo Switch Sports Resort", p:300, olx:"https://sp.olx.com.br/regiao-de-sao-jose-do-rio-preto/games/jogos-de-video-game/nintendo-switch-sports-resort-nintendo-switch-2-1561570913", e:1, f:"Outros", img:"sports-resort", s2:1, g:"Esportes/party", pl:"1 a 4 jogadores", d:"12 esportes com controles de movimento na ilha Wuhu — incluindo tênis, arco e flecha, basquete, skate e passeios de avião — com modos online, liga Pro League e exploração da ilha."},
   {ph:4, q:1, n:"Nintendo Switch Sports", p:250, e:0, f:"Outros", img:"switch-sports", g:"Esportes", pl:"Até 4 jogadores local; 2 online", d:"Coletânea de esportes com controles de movimento dos Joy-Con — vôlei, badminton, boliche, futebol, tênis, golfe, basquete e chambara — no complexo esportivo Spocco Square."},

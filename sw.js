@@ -2,14 +2,14 @@
    Cache leve, só do próprio site. O SW só atende requisições GET same-origin;
    Firebase, ViaCEP, WhatsApp e Google Analytics passam direto pela rede e
    NUNCA entram no cache. Nada de pré-cache dos 10 MB da página. */
-var CACHE_NAME = 'lsk-games-v2';
+var CACHE_NAME = 'lsk-games-v3';
 var STATIC_ASSETS = [
-  '/manifest.webmanifest',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-512-maskable.png',
-  '/icon-180.png',
-  '/privacidade.html'
+  'manifest.webmanifest',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-512-maskable.png',
+  'icon-180.png',
+  'privacidade.html'
 ];
 
 // Trava explícita: estes serviços nunca são interceptados nem cacheados.
@@ -47,7 +47,7 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return; // só same-origin
   if (EXTERNAL_HOSTS.indexOf(url.hostname) !== -1) return; // trava externa
 
-  if (req.mode === 'navigate' || url.pathname === '/') {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     // Página inicial: cache primeiro (abre rápido / offline) e revalida em
     // segundo plano, para a loja sempre atualizar depois de um novo deploy.
     event.respondWith(
@@ -65,7 +65,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  if (STATIC_ASSETS.indexOf(url.pathname) !== -1) {
+  if (STATIC_ASSETS.some(function (a) { return url.pathname.endsWith('/' + a); })) {
     // Ícones, manifest e privacidade: cache primeiro, rede como reserva.
     event.respondWith(
       caches.match(req).then(function (cached) {
