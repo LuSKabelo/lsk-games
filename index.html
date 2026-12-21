@@ -692,16 +692,17 @@
 
 <main class="wrap">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Categorias da vitrine">
-    <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="switch" id="tabBtn-switch">Jogos Switch<span class="tab-count" id="count-switch"></span></button>
+    <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="todos" id="tabBtn-todos">Todos<span class="tab-count" id="count-todos"></span></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="switch" id="tabBtn-switch">Jogos Switch<span class="tab-count" id="count-switch"></span></button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="switch2" id="tabBtn-switch2">Jogos Switch 2<span class="tab-count" id="count-switch2"></span></button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="acessorios" id="tabBtn-acessorios">Acessórios<span class="tab-count" id="count-acessorios"></span></button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="promocoes" id="tabBtn-promocoes">Promoções<span class="tab-count" id="count-promocoes"></span></button>
   </nav>
 
   <div class="section-head">
-    <h2 id="tabTitle">Jogos Switch</h2>
-    <span id="gamesCountLabel">28 jogos</span>
-    <p class="section-sub" id="tabSubtitle">Jogos para o Nintendo Switch original.</p>
+    <h2 id="tabTitle">Todos</h2>
+    <span id="gamesCountLabel">47 produtos</span>
+    <p class="section-sub" id="tabSubtitle">Tudo que tem na loja: jogos Switch, Switch 2 e acessórios.</p>
   </div>
   <div class="grid" id="grid" role="tabpanel" aria-labelledby="tabTitle"></div>
 
@@ -1390,8 +1391,9 @@ var GAMES = [
 
 var FILTERS = ["Todos","Mario","Zelda","Pokémon","Donkey Kong","Resident Evil","RPG","Outros"];
 var activeFilter = "Todos";
-var activeTab = "switch";
+var activeTab = "todos";
 var TABS = {
+  todos: {title: "Todos", sub: "Tudo que tem na loja: jogos Switch, Switch 2 e acessórios.", noun: "produtos"},
   switch: {title: "Jogos Switch", sub: "Jogos para o Nintendo Switch original.", noun: "jogos"},
   switch2: {title: "Jogos Switch 2", sub: "Jogos para o Nintendo Switch 2, incluindo as edições Switch 2.", noun: "jogos"},
   acessorios: {title: "Acessórios", sub: "Cases, grips e tudo para proteger e melhorar o seu Nintendo Switch.", noun: "acessórios"},
@@ -1414,10 +1416,12 @@ function tabOf(g){
   return isSwitch2(g) ? "switch2" : "switch";
 }
 function inActiveTab(g){
+  if (activeTab === "todos") return true;
   if (activeTab === "promocoes") return !!g.o;
   return tabOf(g) === activeTab;
 }
 function countForTab(key){
+  if (key === "todos") return GAMES.length;
   if (key === "promocoes") return GAMES.filter(function(g){ return !!g.o; }).length;
   return GAMES.filter(function(g){ return tabOf(g) === key; }).length;
 }
@@ -1548,11 +1552,11 @@ function render(){
   list.forEach(function(g){ grid.appendChild(buildCard(g)); });
 
   // Contadores das abas (totais da loja, sem busca/filtro)
-  ["switch", "switch2", "acessorios", "promocoes"].forEach(function(key){
+  ["todos", "switch", "switch2", "acessorios", "promocoes"].forEach(function(key){
     var el = document.getElementById("count-" + key);
     if (el) {
       var c = countForTab(key);
-      el.textContent = c + (key === "acessorios" ? (c === 1 ? " acessório" : " acessórios") : key === "promocoes" ? (c === 1 ? " oferta" : " ofertas") : (c === 1 ? " jogo" : " jogos"));
+      el.textContent = c + (key === "todos" ? (c === 1 ? " produto" : " produtos") : key === "acessorios" ? (c === 1 ? " acessório" : " acessórios") : key === "promocoes" ? (c === 1 ? " oferta" : " ofertas") : (c === 1 ? " jogo" : " jogos"));
     }
   });
 
