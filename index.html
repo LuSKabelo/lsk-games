@@ -650,6 +650,12 @@
   .trust-steps li strong{font-weight:700}
   .cart-trust{margin:10px 0 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5}
 
+
+  .btn-share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:transparent;color:var(--muted);border:1.5px dashed var(--muted);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-sizing:border-box}
+  .btn-share:hover{color:var(--ink);border-color:var(--ink)}
+  .wa-float{position:fixed;right:18px;bottom:18px;z-index:50;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35);text-decoration:none}
+  .wa-float:hover{background:#1fb857}
+  .wa-float svg{width:30px;height:30px}
 </style>
 </head>
 <body>
@@ -755,6 +761,7 @@
       <a class="btn-wa" id="modalWa" href="#" target="_blank" rel="noopener"></a>
       <button type="button" class="btn-bag" id="modalBagBtn">🛍️ Adicionar à sacola</button>
       <a class="btn-olx" id="modalOlx" href="#" target="_blank" rel="noopener" hidden>Comprar na OLX</a>
+      <button type="button" class="btn-share" id="modalShareBtn">🔗 Compartilhar</button>
       <p class="modal-note">Retirada em Catanduva/SP ou envio a combinar pelo WhatsApp.</p>
     </div>
   </div>
@@ -1469,6 +1476,28 @@ var clearBtn = document.getElementById("clearBtn");
 var sortSelect = document.getElementById("sortSelect");
 var chipsEl = document.getElementById("chips");
 
+function gameUrl(g){
+  return location.origin + location.pathname + "#jogo=" + encodeURIComponent(g.img);
+}
+function shareGame(g){
+  var url = gameUrl(g);
+  var title = g.n + " — LSK GAMES";
+  var text = "Olha esse jogo na LSK GAMES: " + g.n + " por " + fmt(effPrice(g));
+  if (navigator.share) {
+    navigator.share({title: title, text: text, url: url}).catch(function(){});
+    return;
+  }
+  function done(){ showToast("Link copiado!"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(function(){ window.prompt("Copie o link do produto:", url); });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e) { window.prompt("Copie o link do produto:", url); }
+    document.body.removeChild(ta);
+  }
+}
 function buildCard(g){
   var card = document.createElement("article");
   card.className = "card";
@@ -1480,7 +1509,7 @@ function buildCard(g){
   if (indisp) card.className += " indisponivel";
   var indispBadge = indisp ? '<span class="badge-indisponivel">Indisponível</span>' : '';
   var stockHtml = indisp ? '<p class="stock out">Indisponível — produto vendido</p>' : '<p class="stock">Saldo: 01 unidade</p>';
-  var novoBadge = g.novo ? '<span class="badge-novo">Novo</span>' : '';
+  var novoBadge = g.novo ? '<span class="badge-novo">Novo Lacrado</span>' : '';
   var foilBadge = g.foil ? '<span class="badge-foil-cover">✦ Capa Foil</span>' : '';
   var cover = coverSrc(g);
   var acc = isAcc(g);
@@ -1497,13 +1526,15 @@ function buildCard(g){
     '<div class="card-top"><span class="franchise">' + g.f + '</span><span>' + badge + novoBadge + indispBadge + '</span></div>' +
     '<h2>' + g.n + '</h2>' + edition +
     '<div class="card-foot"><div class="price">' + (hasPromo(g) ? '<span class="old">' + fmt(g.p) + '</span>' + fmt(g.pp) : fmt(g.p)) + '</div>' + stockHtml +
-    (indisp ? '' : '<a class="btn-wa" target="_blank" rel="noopener" href="' + waLink(g) + '">' + WA_SVG + ' ' + cta + '</a>' + '<button type="button" class="btn-bag">🛍️ Adicionar à sacola</button>' + (g.olx ? '<a class="btn-olx" target="_blank" rel="noopener" href="' + g.olx + '">Comprar na OLX</a>' : '')) + '</div>';
+    (indisp ? '' : '<a class="btn-wa" target="_blank" rel="noopener" href="' + waLink(g) + '">' + WA_SVG + ' ' + cta + '</a>' + '<button type="button" class="btn-bag">🛍️ Adicionar à sacola</button>' + (g.olx ? '<a class="btn-olx" target="_blank" rel="noopener" href="' + g.olx + '">Comprar na OLX</a>' : '')) + '<button type="button" class="btn-share">🔗 Compartilhar</button></div>';
   var cardWaBtn = card.querySelector(".btn-wa");
   if (cardWaBtn) cardWaBtn.setAttribute("data-product-name", g.n);
   var cardOlxBtn = card.querySelector(".btn-olx");
   if (cardOlxBtn) cardOlxBtn.setAttribute("data-product-name", g.n);
   var cardBagBtn = card.querySelector(".btn-bag");
   if (cardBagBtn) cardBagBtn.addEventListener("click", function(ev){ ev.stopPropagation(); addToBag(g, cardBagBtn); });
+  var cardShareBtn = card.querySelector(".btn-share");
+  if (cardShareBtn) cardShareBtn.addEventListener("click", function(ev){ ev.stopPropagation(); shareGame(g); });
   card.addEventListener("click", function(ev){
     if (ev.target.closest("a")) return;
     openModal(g, card);
@@ -1547,6 +1578,8 @@ function render(){
     if (mode === "maior") return effPrice(b) - effPrice(a);
     return a.n.localeCompare(b.n, "pt-BR");
   });
+  // Vendidos (q===0) sempre por último, mantendo a ordem escolhida dentro de cada grupo
+  list = list.filter(function(g){ return g.q !== 0; }).concat(list.filter(function(g){ return g.q === 0; }));
 
   grid.innerHTML = "";
   list.forEach(function(g){ grid.appendChild(buildCard(g)); });
@@ -1729,7 +1762,7 @@ function openModal(g, cardEl){
   document.getElementById("modalFranchise").textContent = g.f;
   var indisp = g.q === 0;
   modalMain.classList.toggle("indisponivel", indisp);
-  document.getElementById("modalBadge").innerHTML = (g.o ? '<span class="badge-oferta">Oferta</span> ' : '') + (g.novo ? '<span class="badge-novo">Novo</span> ' : '') + (g.foil ? '<span class="badge-foil">✦ Capa Foil</span> ' : '') + (indisp ? '<span class="badge-indisponivel">Indisponível</span>' : '');
+  document.getElementById("modalBadge").innerHTML = (g.o ? '<span class="badge-oferta">Oferta</span> ' : '') + (g.novo ? '<span class="badge-novo">Novo Lacrado</span> ' : '') + (g.foil ? '<span class="badge-foil">✦ Capa Foil</span> ' : '') + (indisp ? '<span class="badge-indisponivel">Indisponível</span>' : '');
   var foilNote = document.getElementById("modalFoilNote");
   if (foilNote) foilNote.hidden = !g.foil;
   document.getElementById("modalTitle").textContent = g.n;
@@ -1756,6 +1789,9 @@ function openModal(g, cardEl){
     if (g.olx && !indisp) { modalOlx.href = g.olx; modalOlx.hidden = false; modalOlx.setAttribute("data-product-name", g.n); }
     else { modalOlx.hidden = true; modalOlx.removeAttribute("href"); }
   }
+  var modalShareBtn = document.getElementById("modalShareBtn");
+  if (modalShareBtn) modalShareBtn.onclick = function(){ shareGame(g); };
+  try { history.replaceState(null, "", "#jogo=" + encodeURIComponent(g.img)); } catch(e) {}
   gaTrack("product_detail_open", {product_name: g.n, item_name: g.n, event_label: g.n, product_category: g.f, price: effPrice(g)});
   gaTrack("view_item", {currency: "BRL", value: effPrice(g), product_name: g.n, items: [{item_name: g.n, item_category: g.f, price: effPrice(g)}]});
   overlay.hidden = false;
@@ -1765,6 +1801,7 @@ function openModal(g, cardEl){
 
 function closeModal(){
   overlay.hidden = true;
+  if (location.hash.indexOf("#jogo=") === 0) { try { history.replaceState(null, "", location.pathname + location.search); } catch(e) {} }
   document.body.style.overflow = "";
   if (lastCard) lastCard.focus();
 }
@@ -3273,6 +3310,16 @@ refreshAuthUI();
 
 renderLog();
 render();
+function openFromHash(){
+  var m = location.hash.match(/^#jogo=(.+)$/);
+  if (!m) return;
+  var slug = decodeURIComponent(m[1]);
+  var g = null;
+  GAMES.forEach(function(x){ if (x.img === slug) g = x; });
+  if (g) openModal(g, null);
+}
+window.addEventListener("hashchange", openFromHash);
+openFromHash();
 </script>
 <script>
 /* PWA: instala o service worker e mostra o botão "Instalar app" quando o navegador oferece. */
@@ -3297,5 +3344,6 @@ render();
   }
 })();
 </script>
+<a class="wa-float" href="https://wa.me/5517996294942?text=Ol%C3%A1%20Lucas!%20Vim%20pela%20LSK%20GAMES%20e%20quero%20saber%20mais%20sobre%20um%20produto." target="_blank" rel="noopener" aria-label="Falar com a LSK GAMES no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4zM12 22a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A10 10 0 1 1 12 22zm0-21.8A11.8 11.8 0 0 0 1.9 17.6L.1 24l6.6-1.7A11.8 11.8 0 1 0 12 .2z"/></svg></a>
 </body>
 </html>
