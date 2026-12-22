@@ -604,6 +604,8 @@
   .auth-row .btn-ghost{padding:11px 14px;font-size:14px}
   .cart-orders-btn{flex:none;width:auto;padding:9px 13px;font-size:13.5px;border-radius:999px}
   #loginBox{display:flex;flex-direction:column;gap:10px}
+  #loginPassWrap{display:flex;flex-direction:column;gap:10px}
+  #loginPassWrap[hidden]{display:none}
   #signupPassBox{display:flex;flex-direction:column;gap:12px}
   #customerFields{display:flex;flex-direction:column;gap:12px}
   #loginBox[hidden],#signupPassBox[hidden],#authLoggedOut[hidden],#authLoggedIn[hidden],#authBox[hidden],#authShowWrap[hidden],#customerFields[hidden],#step1Nav[hidden],#guestHint[hidden],#myOrdersBtn[hidden],#cartForm[hidden],#cartSteps[hidden]{display:none}
@@ -660,6 +662,23 @@
   .trust-steps ol{margin:0;padding-left:20px;display:grid;gap:8px}
   .trust-steps li{font-size:14px;line-height:1.5}
   .trust-steps li strong{font-weight:700}
+  .guest-choice{border:2px solid var(--green-btn);background:var(--sel-bg);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .guest-choice strong{font-size:16px}
+  .guest-choice p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .guest-choice[hidden]{display:none}
+  .auth-optional{display:flex;flex-direction:column;gap:8px}
+  .auth-optional p{margin:0;color:var(--muted);font-size:13.5px}
+  .auth-optional .auth-row .btn-ghost{flex:1}
+  .cep-estimate{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+  .cep-estimate label{font-size:13.5px;font-weight:700}
+  .cep-estimate-row{display:flex;gap:8px}
+  .cep-estimate-row input{flex:1;min-width:0;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit;background:var(--surface);color:var(--ink)}
+  .cep-estimate-row button{flex:none;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;font-family:inherit}
+  .sticky-summary{position:sticky;bottom:0;z-index:3;background:var(--surface);border-top:2px solid var(--ink);box-shadow:0 -10px 24px rgba(0,0,0,.14);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px}
+  .sticky-summary[hidden]{display:none}
+  .sticky-summary .cart-row{font-size:14px}
+  .sticky-summary .cart-row.cart-total{font-size:17px}
+  .sticky-summary .cart-hint{font-size:12px}
   .cart-trust{margin:10px 0 0;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5}
 
 
@@ -787,17 +806,20 @@
       <button type="button" class="cart-close" id="cartClose" aria-label="Fechar sacola">✕</button>
     </div>
     <ol class="cart-steps" id="cartSteps" aria-label="Progresso do pedido">
-      <li class="cart-step" data-step="1"><span class="cs-num">1</span><span class="cs-label">Cadastro</span></li>
-      <li class="cart-step" data-step="2"><span class="cs-num">2</span><span class="cs-label">Produtos</span></li>
-      <li class="cart-step" data-step="3"><span class="cs-num">3</span><span class="cs-label">Sacola</span></li>
-      <li class="cart-step" data-step="4"><span class="cs-num">4</span><span class="cs-label">Frete</span></li>
-      <li class="cart-step" data-step="5"><span class="cs-num">5</span><span class="cs-label">WhatsApp</span></li>
+      <li class="cart-step" data-step="3"><span class="cs-num">1</span><span class="cs-label">Sacola</span></li>
+      <li class="cart-step" data-step="1"><span class="cs-num">2</span><span class="cs-label">Identificação</span></li>
+      <li class="cart-step" data-step="4"><span class="cs-num">3</span><span class="cs-label">Frete</span></li>
+      <li class="cart-step" data-step="5"><span class="cs-num">4</span><span class="cs-label">Revisão</span></li>
     </ol>
     <div class="cart-body">
       <form class="cart-form" id="cartForm" novalidate>
         <!-- ETAPA 1 · CADASTRO -->
         <section class="cart-step-panel" id="step1" aria-label="Etapa 1: Cadastro">
-          <h3>1 · Seus dados</h3>
+          <h3>2 · Identificação e entrega</h3>
+          <div class="guest-choice" id="guestChoice">
+            <strong>✓ Comprar como visitante</strong>
+            <p>Sem criar conta e sem senha: preencha só os dados de entrega abaixo e finalize pelo WhatsApp. É o caminho mais rápido.</p>
+          </div>
           <div class="auth-box" id="authBox" hidden>
             <div id="authLoggedOut">
               <div class="auth-tabs" role="tablist" aria-label="Entrar ou cadastrar">
@@ -806,14 +828,17 @@
               </div>
               <div id="loginBox" hidden>
                 <label>E-mail<input id="authLoginEmail" type="email" autocomplete="email" placeholder="voce@email.com"></label>
-                <label>Senha<input id="authLoginPass" type="password" autocomplete="current-password" placeholder="Sua senha"></label>
+                <button type="button" class="btn-next" id="loginContinueBtn">Continuar</button>
+                <div id="loginPassWrap" hidden>
+                  <label>Senha<input id="authLoginPass" type="password" autocomplete="current-password" placeholder="Sua senha"></label>
+                  <button type="button" class="btn-next" id="authLoginBtn">Entrar</button>
+                </div>
                 <p class="auth-error" id="authLoginError" hidden></p>
-                <button type="button" class="btn-next" id="authLoginBtn">Entrar</button>
                 <p class="cart-hint"><button type="button" class="link-btn" id="forgotPassBtn">Esqueci a senha</button></p>
                 <p class="cart-hint" id="forgotPassMsg" hidden></p>
               </div>
               <p class="cart-hint">Com a conta, seus pedidos ficam salvos e você acompanha o status em “Meus pedidos”. Sem conta, seus dados ficam só neste aparelho.</p>
-              <p class="cart-hint"><button type="button" class="link-btn" id="authGuestBtn">Continuar sem conta</button></p>
+              <button type="button" class="btn-next" id="authGuestBtn">Comprar como visitante</button>
             </div>
             <div id="authLoggedIn" hidden>
               <p class="auth-hello"><strong id="authHelloName">Olá!</strong><span class="auth-email" id="authHelloEmail"></span></p>
@@ -823,9 +848,15 @@
               </div>
             </div>
           </div>
-          <p class="cart-hint" id="authShowWrap" hidden>Já tem conta? <button type="button" class="link-btn" id="authShowBtn">Entrar ou criar conta</button></p>
+          <div class="auth-optional" id="authShowWrap" hidden>
+            <p>Quer acompanhar o pedido em “Meus pedidos”? Conta é opcional:</p>
+            <div class="auth-row">
+              <button type="button" class="btn-ghost" id="authShowLoginBtn">Entrar</button>
+              <button type="button" class="btn-ghost" id="authShowBtn">Criar conta</button>
+            </div>
+          </div>
           <p class="cart-saved-note" id="savedDataNote" hidden>✓ Seus dados já estavam salvos neste aparelho. <button type="button" class="link-btn" id="useOtherDataBtn">Usar outro cadastro</button></p>
-          <p class="cart-hint" id="guestHint">Seus dados ficam salvos neste aparelho para a próxima compra. Não criamos conta nem senha.</p>
+          <p class="cart-hint" id="guestHint">Dados de entrega do visitante — ficam salvos só neste aparelho para a próxima compra.</p>
           <div id="customerFields">
           <label>Nome completo *<input id="cfName" type="text" autocomplete="name" placeholder="Seu nome"></label>
           <label>E-mail *<input id="cfEmail" type="email" autocomplete="email" placeholder="voce@email.com"></label>
@@ -848,8 +879,8 @@
             <label>Confirmar senha *<input id="cfPass2" type="password" autocomplete="new-password" placeholder="Repita a senha"></label>
           </div>
           <div class="cart-nav" id="step1Nav">
-            <button type="button" class="btn-next" id="toStep2Btn">Continuar →</button>
-            <button type="button" class="btn-ghost" id="step1ShopBtn">Ver os jogos</button>
+            <button type="button" class="btn-next" id="toStep2Btn">Continuar para o frete →</button>
+            <button type="button" class="btn-ghost" id="step1ShopBtn">← Voltar para a sacola</button>
           </div>
         </section>
         <!-- ETAPA 2 · SELEÇÃO DO PRODUTO (a grade da loja) -->
@@ -865,34 +896,42 @@
         </section>
         <!-- ETAPA 3 · SACOLA -->
         <section class="cart-step-panel" id="step3" aria-label="Etapa 3: Sacola" hidden>
-          <h3>3 · Sua sacola</h3>
+          <h3>1 · Sua sacola</h3>
           <div class="cart-items" id="cartItems"></div>
           <p class="cart-empty" id="cartEmpty">Sua sacola está vazia.<br>Escolha um jogo e toque em “Adicionar à sacola”.</p>
           <div class="cart-row"><span>Subtotal dos produtos</span><strong id="step3Subtotal">R$ 0,00</strong></div>
+          <div class="cep-estimate">
+            <label for="cartCep">Calcular frete pelo CEP</label>
+            <div class="cep-estimate-row">
+              <input id="cartCep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
+              <button type="button" id="cartCepBtn">Calcular</button>
+            </div>
+            <p class="cart-hint" id="cartCepHint">Informe o CEP para ver PAC/SEDEX e o total estimado antes de finalizar.</p>
+          </div>
           <p class="cart-error" id="step3Error" hidden></p>
           <div class="cart-nav">
-            <button type="button" class="btn-next" id="toStep4Btn">Ir para o frete →</button>
+            <button type="button" class="btn-next" id="toStep4Btn">Finalizar compra →</button>
             <button type="button" class="btn-ghost" id="continueShoppingBtn">Continuar comprando</button>
           </div>
         </section>
         <!-- ETAPA 4 · FRETE -->
         <section class="cart-step-panel" id="step4" aria-label="Etapa 4: Frete" hidden>
-          <h3>4 · Frete</h3>
+          <h3>3 · Frete</h3>
           <fieldset class="freight-box" id="freightBox">
             <legend>Frete (Correios)</legend>
-            <p class="cart-hint" id="freightHint">Digite o CEP acima para ver as opções de frete.</p>
+            <p class="cart-hint" id="freightHint">Informe o CEP na identificação para ver as opções de frete.</p>
             <div id="freightOptions"></div>
           </fieldset>
           <p class="cart-hint">📍 Prefere retirar? A retirada é em Catanduva/SP — combine o local e o horário pelo WhatsApp.</p>
           <p class="cart-error" id="step4Error" hidden></p>
           <div class="cart-nav">
             <button type="button" class="btn-next" id="toStep5Btn">Revisar pedido →</button>
-            <button type="button" class="btn-ghost" id="backToStep3Btn">← Voltar para a sacola</button>
+            <button type="button" class="btn-ghost" id="backToStep3Btn">← Voltar para a identificação</button>
           </div>
         </section>
         <!-- ETAPA 5 · REVISÃO E ENVIO PELO WHATSAPP -->
         <section class="cart-step-panel" id="step5" aria-label="Etapa 5: Revisão e envio" hidden>
-          <h3>5 · Revisão e envio</h3>
+          <h3>4 · Revisão e envio</h3>
           <div id="reviewBox"></div>
           <div class="cart-summary" id="cartSummary" hidden>
             <div class="cart-row"><span>Subtotal dos produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div>
@@ -918,6 +957,12 @@
           <button type="button" class="btn-ghost" id="ordersBackBtn">← Voltar para a sacola</button>
         </div>
       </section>
+    </div>
+    <div class="sticky-summary" id="stickySummary" aria-label="Resumo do pedido">
+      <div class="cart-row"><span>Subtotal</span><strong id="stickySubtotal">R$ 0,00</strong></div>
+      <div class="cart-row"><span id="stickyFreightLabel">Frete</span><strong id="stickyFreight">calcular no checkout</strong></div>
+      <div class="cart-row cart-total"><span>Total</span><strong id="stickyTotal">R$ 0,00</strong></div>
+      <p class="cart-hint" id="stickyNote">Resumo sempre visível — sem surpresas no final.</p>
     </div>
   </div>
 </div>
@@ -2403,7 +2448,7 @@ function savedCustomerValid(){
    sem conta") nunca vão para o histórico. */
 var currentUser = null;
 var customerDoc = null;
-var authMode = "signup"; /* "signup" | "login" | "guest" */
+var authMode = "guest"; /* "signup" | "login" | "guest" */
 var cartFormEl = document.getElementById("cartForm");
 var authBoxEl = document.getElementById("authBox");
 var authLoggedOutEl = document.getElementById("authLoggedOut");
@@ -2416,6 +2461,7 @@ var customerFieldsEl = document.getElementById("customerFields");
 var step1NavEl = document.getElementById("step1Nav");
 var guestHintEl = document.getElementById("guestHint");
 var authShowWrapEl = document.getElementById("authShowWrap");
+var guestChoiceEl = document.getElementById("guestChoice");
 var authLoginEmailEl = document.getElementById("authLoginEmail");
 var authLoginPassEl = document.getElementById("authLoginPass");
 var authLoginErrorEl = document.getElementById("authLoginError");
@@ -2446,7 +2492,15 @@ function setAuthMode(mode){
   if (authTabSignupEl) { authTabSignupEl.classList.toggle("active", !isLogin); authTabSignupEl.setAttribute("aria-selected", isLogin ? "false" : "true"); }
   if (authTabLoginEl) { authTabLoginEl.classList.toggle("active", isLogin); authTabLoginEl.setAttribute("aria-selected", isLogin ? "true" : "false"); }
   if (loginBoxEl) loginBoxEl.hidden = !isLogin;
-  if (signupPassBoxEl) signupPassBoxEl.hidden = isLogin;
+  if (signupPassBoxEl) signupPassBoxEl.hidden = (mode !== "signup");
+  if (guestChoiceEl) guestChoiceEl.hidden = (mode !== "guest" || !!currentUser);
+  if (isLogin) {
+    var lpw = document.getElementById("loginPassWrap");
+    var lcb = document.getElementById("loginContinueBtn");
+    if (lpw) lpw.hidden = true;
+    if (lcb) lcb.hidden = false;
+    if (authLoginEmailEl && !authLoginEmailEl.value && cfEmail && cfEmail.value) authLoginEmailEl.value = cfEmail.value;
+  }
   if (customerFieldsEl) customerFieldsEl.hidden = isLogin;
   if (step1NavEl) step1NavEl.hidden = isLogin;
   if (guestHintEl) guestHintEl.hidden = true;
@@ -2461,8 +2515,9 @@ function refreshAuthUI(){
   if (authLoggedOutEl) authLoggedOutEl.hidden = !!currentUser;
   if (authLoggedInEl) authLoggedInEl.hidden = !currentUser;
   if (!enabled) {
-    /* Sem Firebase a etapa 1 é a de sempre: aviso de convidado visível,
+    /* Sem Firebase: visitante é o caminho único — banner visível,
        campos de senha escondidos, campos e navegação visíveis. */
+    if (guestChoiceEl) guestChoiceEl.hidden = false;
     if (guestHintEl) guestHintEl.hidden = false;
     if (signupPassBoxEl) signupPassBoxEl.hidden = true;
     if (customerFieldsEl) customerFieldsEl.hidden = false;
@@ -2476,8 +2531,10 @@ function refreshAuthUI(){
     if (step1NavEl) step1NavEl.hidden = false;
     if (signupPassBoxEl) signupPassBoxEl.hidden = true;
     if (guestHintEl) guestHintEl.hidden = true;
+    if (guestChoiceEl) guestChoiceEl.hidden = true;
   } else if (enabled) {
     if (authMode === "guest") {
+      if (guestChoiceEl) guestChoiceEl.hidden = false;
       if (authBoxEl) authBoxEl.hidden = true;
       if (customerFieldsEl) customerFieldsEl.hidden = false;
       if (step1NavEl) step1NavEl.hidden = false;
@@ -2531,14 +2588,24 @@ function createAccountAndContinue(d, pw){
     return fbDb.collection("customers").doc(cred.user.uid).set(data).then(function(){ customerDoc = data; });
   }).then(function(){
     saveCustomer();
-    if (btn) { btn.disabled = false; btn.textContent = "Continuar →"; }
+    if (btn) { btn.disabled = false; btn.textContent = "Continuar para o frete →"; }
     refreshAuthUI();
     showToast("✓ Conta criada! Bem-vindo(a) à LSK GAMES.");
     showStep(firstIncompleteStep());
   }).catch(function(err){
-    if (btn) { btn.disabled = false; btn.textContent = "Continuar →"; }
+    if (btn) { btn.disabled = false; btn.textContent = "Continuar para o frete →"; }
     showStepError(1, authFriendlyError(err), cfEmail);
   });
+}
+function loginEmailFirst(){
+  var email = (authLoginEmailEl.value || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { authLoginErrorEl.textContent = "Informe um e-mail válido."; authLoginErrorEl.hidden = false; authLoginEmailEl.focus(); return; }
+  authLoginErrorEl.hidden = true;
+  var wrap = document.getElementById("loginPassWrap");
+  var btn = document.getElementById("loginContinueBtn");
+  if (wrap) wrap.hidden = false;
+  if (btn) btn.hidden = true;
+  if (authLoginPassEl) authLoginPassEl.focus();
 }
 function doLogin(){
   var email = (authLoginEmailEl.value || "").trim();
@@ -2657,6 +2724,7 @@ function openOrders(){
   if (!FIREBASE_ENABLED || !currentUser) return;
   if (cartFormEl) cartFormEl.hidden = true;
   if (cartStepsEl) cartStepsEl.hidden = true;
+  var ss = document.getElementById("stickySummary"); if (ss) ss.hidden = true;
   ordersViewEl.hidden = false;
   ordersErrorEl.hidden = true;
   ordersListEl.innerHTML = "";
@@ -2679,6 +2747,7 @@ function closeOrders(){
   ordersViewEl.hidden = true;
   if (cartFormEl) cartFormEl.hidden = false;
   if (cartStepsEl) cartStepsEl.hidden = false;
+  var ss2 = document.getElementById("stickySummary"); if (ss2) ss2.hidden = false;
 }
 function renderAdminOrders(){
   var listEl = document.getElementById("adminOrdersList");
@@ -2752,10 +2821,13 @@ function renderAdminOrders(){
 if (authTabSignupEl) authTabSignupEl.addEventListener("click", function(){ setAuthMode("signup"); });
 if (authTabLoginEl) authTabLoginEl.addEventListener("click", function(){ setAuthMode("login"); });
 document.getElementById("authLoginBtn").addEventListener("click", doLogin);
+document.getElementById("loginContinueBtn").addEventListener("click", loginEmailFirst);
+if (authLoginEmailEl) authLoginEmailEl.addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); loginEmailFirst(); } });
 document.getElementById("forgotPassBtn").addEventListener("click", doForgotPassword);
 document.getElementById("authLogoutBtn").addEventListener("click", doLogout);
 document.getElementById("authGuestBtn").addEventListener("click", function(){ authMode = "guest"; refreshAuthUI(); });
 document.getElementById("authShowBtn").addEventListener("click", function(){ authMode = "signup"; refreshAuthUI(); });
+document.getElementById("authShowLoginBtn").addEventListener("click", function(){ authMode = "login"; refreshAuthUI(); });
 document.getElementById("authMyOrdersBtn").addEventListener("click", openOrders);
 if (myOrdersBtnEl) myOrdersBtnEl.addEventListener("click", openOrders);
 document.getElementById("ordersBackBtn").addEventListener("click", closeOrders);
@@ -2773,23 +2845,22 @@ function freightResolved(){
   return uf.length === 2;
 }
 function stepDone(n){
-  if (n === 1) return savedCustomerValid();
-  if (n === 2) return cartCount() > 0;
   if (n === 3) return cartCount() > 0 && bagReviewed;
+  if (n === 1) return savedCustomerValid();
   if (n === 4) return freightConfirmed;
   return false;
 }
 function stepReachable(n){
-  if (n === 1 || n === 2) return true;
-  if (n === 3) return cartCount() > 0;
+  if (n === 3 || n === 2) return true;
+  if (n === 1) return cartCount() > 0;
   if (n === 4) return savedCustomerValid() && cartCount() > 0;
   if (n === 5) return savedCustomerValid() && cartCount() > 0 && freightConfirmed;
   return false;
 }
 function firstIncompleteStep(){
-  if (!savedCustomerValid()) return 1;
-  if (cartCount() === 0) return 2;
+  if (cartCount() === 0) return 3;
   if (!bagReviewed) return 3;
+  if (!savedCustomerValid()) return 1;
   if (!freightConfirmed) return 4;
   return 5;
 }
@@ -2803,7 +2874,7 @@ function updateSteps(){
     li.classList.toggle("is-done", done);
     li.classList.toggle("is-current", n === currentStep);
     li.classList.toggle("is-locked", !stepReachable(n));
-    if (num) num.textContent = done ? "✓" : String(n);
+    if (num) num.textContent = done ? "✓" : String({3:1, 1:2, 4:3, 5:4}[n] || n);
   }
 }
 function showStep(n){
@@ -2855,12 +2926,13 @@ function advanceFromStep(n){
     if (FIREBASE_ENABLED && currentUser) { syncCustomerDoc(d); }
     if (!prev || prev.uf !== d.uf) { freightConfirmed = false; saveFlow(); }
     refreshSavedNote();
-    showStep(firstIncompleteStep());
+    showStep(cartCount() > 0 ? 4 : 3);
   } else if (n === 3) {
     if (cartCount() === 0) { showStepError(3, "Sua sacola está vazia. Adicione um jogo antes de continuar."); return; }
-    showStep(4);
+    gaTrack("begin_checkout", {currency: "BRL", value: cartSubtotal(), items: cart.map(function(it){ var g = findGame(it.name); return g ? {item_name: g.n, price: effPrice(g), quantity: it.qty} : null; }).filter(Boolean)});
+    showStep(1);
   } else if (n === 4) {
-    if (!freightResolved()) { showStepError(4, "Informe o CEP no cadastro para calcular o frete."); return; }
+    if (!freightResolved()) { showStepError(4, "Informe o CEP na identificação para calcular o frete."); return; }
     freightConfirmed = true; saveFlow();
     showStep(5);
   }
@@ -2873,15 +2945,29 @@ function viewGames(){
 function updateTotals(){
   var sub = cartSubtotal();
   var fr = freightValue();
+  var uf = (cfUf.value || "").trim().toUpperCase();
   cartSubtotalEl.textContent = fmt(sub);
   step3SubtotalEl.textContent = fmt(sub);
+  var stickySub = document.getElementById("stickySubtotal");
+  var stickyFr = document.getElementById("stickyFreight");
+  var stickyFrLabel = document.getElementById("stickyFreightLabel");
+  var stickyTot = document.getElementById("stickyTotal");
+  var stickyNote = document.getElementById("stickyNote");
+  if (stickySub) stickySub.textContent = fmt(sub);
   if (fr === null) {
-    var uf = (cfUf.value || "").trim().toUpperCase();
     cartFreightEl.textContent = uf ? "a combinar" : "—";
     cartTotalEl.textContent = fmt(sub);
+    if (stickyFrLabel) stickyFrLabel.textContent = "Frete";
+    if (stickyFr) stickyFr.textContent = uf ? "a combinar no WhatsApp" : "calcular no checkout";
+    if (stickyTot) stickyTot.textContent = fmt(sub);
+    if (stickyNote) stickyNote.textContent = uf ? "Total só dos produtos — frete a combinar no WhatsApp." : "Informe o CEP na sacola para estimar o frete.";
   } else {
     cartFreightEl.textContent = fmt(fr);
     cartTotalEl.textContent = fmt(sub + fr);
+    if (stickyFrLabel) stickyFrLabel.textContent = "Frete (" + (selectedFreight === "pac" ? "PAC" : "SEDEX") + ")";
+    if (stickyFr) stickyFr.textContent = fmt(fr);
+    if (stickyTot) stickyTot.textContent = fmt(sub + fr);
+    if (stickyNote) stickyNote.textContent = cartCount() > 1 ? "Frete tabelado para 1 jogo; o Lucas confirma o final no WhatsApp." : "Resumo sempre visível — sem surpresas no final.";
   }
 }
 function renderFreight(){
@@ -2889,7 +2975,7 @@ function renderFreight(){
   var f = freightForUF(uf);
   freightOptionsEl.innerHTML = "";
   if (!uf) {
-    freightHint.textContent = "Digite o CEP acima para ver as opções de frete.";
+    freightHint.textContent = "Informe o CEP na identificação para ver as opções de frete.";
   } else if (!f) {
     freightHint.textContent = "Ainda não temos frete tabelado para " + uf + ". Pode concluir o pedido mesmo assim: o frete fica a combinar no WhatsApp.";
   } else {
@@ -2995,7 +3081,7 @@ cartStepsEl.addEventListener("click", function(ev){
   goToStep(parseInt(li.getAttribute("data-step"), 10));
 });
 
-function openCart(){ closeOrders(); renderCart(); showStep(firstIncompleteStep()); cartOverlay.hidden = false; document.body.style.overflow = "hidden"; }
+function openCart(){ closeOrders(); renderCart(); showStep(3); cartOverlay.hidden = false; document.body.style.overflow = "hidden"; }
 function closeCart(){ cartOverlay.hidden = true; document.body.style.overflow = ""; }
 
 /* ===== Área de conta no cabeçalho (padrão KaBuM!) =====
@@ -3049,7 +3135,7 @@ function clearOrderAfterSend(){
   freightConfirmed = false;
   try { localStorage.removeItem(FLOW_KEY); } catch(e){}
   updateBagBadge();
-  showStep(1);
+  showStep(3);
   renderCart();
   showToast("✓ Pedido enviado!");
   setTimeout(function(){ closeCart(); }, 1400);
@@ -3073,17 +3159,39 @@ document.getElementById("cartClose").addEventListener("click", closeCart);
 cartOverlay.addEventListener("click", function(ev){ if (ev.target === cartOverlay) closeCart(); });
 document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && !cartOverlay.hidden) closeCart(); });
 document.getElementById("toStep2Btn").addEventListener("click", function(){ advanceFromStep(1); });
-document.getElementById("step1ShopBtn").addEventListener("click", viewGames);
+document.getElementById("step1ShopBtn").addEventListener("click", function(){ showStep(3); });
 document.getElementById("viewGamesBtn").addEventListener("click", viewGames);
 document.getElementById("reviewBagBtn").addEventListener("click", function(){ showStep(3); });
 document.getElementById("toStep4Btn").addEventListener("click", function(){ advanceFromStep(3); });
 document.getElementById("continueShoppingBtn").addEventListener("click", viewGames);
 document.getElementById("toStep5Btn").addEventListener("click", function(){ advanceFromStep(4); });
-document.getElementById("backToStep3Btn").addEventListener("click", function(){ showStep(3); });
+document.getElementById("backToStep3Btn").addEventListener("click", function(){ showStep(1); });
 document.getElementById("backToStep4Btn").addEventListener("click", function(){ showStep(4); });
 document.getElementById("useOtherDataBtn").addEventListener("click", function(){ if (FIREBASE_ENABLED && currentUser && fbAuth) { fbAuth.signOut(); } clearCustomer(); clearStepErrors(); });
 
 function cepDigits(){ return (cfCep.value || "").replace(/\D/g, ""); }
+var cartCepEl = document.getElementById("cartCep");
+var cartCepHintEl = document.getElementById("cartCepHint");
+function syncCartCep(){
+  if (cartCepEl && document.activeElement !== cartCepEl) cartCepEl.value = cfCep.value || "";
+  var f = freightForUF((cfUf.value || "").trim().toUpperCase());
+  if (cartCepHintEl) {
+    if (f) cartCepHintEl.textContent = "PAC " + fmt(f.pac) + " (" + f.pacDays + " dias úteis) · SEDEX " + fmt(f.sedex) + " (" + f.sedexDays + " dias úteis) — escolha no checkout.";
+    else if ((cfUf.value || "").trim()) cartCepHintEl.textContent = "Frete a combinar no WhatsApp para esta UF.";
+  }
+}
+if (cartCepEl) {
+  cartCepEl.addEventListener("input", function(){
+    var d = (cartCepEl.value || "").replace(/\D/g, "").slice(0, 8);
+    cartCepEl.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
+    cfCep.value = cartCepEl.value;
+    if (d.length === 8) lookupCep();
+  });
+  document.getElementById("cartCepBtn").addEventListener("click", function(){
+    if (cepDigits().length === 8) lookupCep();
+    else if (cartCepHintEl) cartCepHintEl.textContent = "Digite o CEP com 8 números para calcular o frete.";
+  });
+}
 cfCep.addEventListener("input", function(){
   var d = cepDigits().slice(0, 8);
   cfCep.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
@@ -3105,10 +3213,11 @@ function lookupCep(){
       cepHint.textContent = "Endereço preenchido automaticamente. Confira os dados antes de enviar.";
       freightConfirmed = false; saveFlow();
       renderFreight();
+      syncCartCep();
     })
     .catch(function(){ cepHint.textContent = "Não consegui consultar o CEP agora. Preencha o endereço manualmente."; });
 }
-cfUf.addEventListener("input", function(){ cfUf.value = (cfUf.value || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2); freightConfirmed = false; saveFlow(); renderFreight(); });
+cfUf.addEventListener("input", function(){ cfUf.value = (cfUf.value || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2); freightConfirmed = false; saveFlow(); renderFreight(); syncCartCep(); });
 
 function buildOrderMessage(){
   var lines = [];
@@ -3170,6 +3279,7 @@ document.getElementById("sendOrderBtn").addEventListener("click", function(){
 loadFlow();
 var savedCustomer = loadCustomer();
 if (savedCustomer) fillCustomerForm(savedCustomer);
+syncCartCep();
 updateBagBadge();
 refreshAuthUI();
 
