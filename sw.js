@@ -2,7 +2,7 @@
    Cache leve, só do próprio site. O SW só atende requisições GET same-origin;
    Firebase, ViaCEP, WhatsApp e Google Analytics passam direto pela rede e
    NUNCA entram no cache. Nada de pré-cache dos 10 MB da página. */
-var CACHE_NAME = 'lsk-games-v3';
+var CACHE_NAME = 'lsk-games-v4';
 var STATIC_ASSETS = [
   'manifest.webmanifest',
   'icon-192.png',
